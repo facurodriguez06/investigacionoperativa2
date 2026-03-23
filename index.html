@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamiStudy - Programación Lineal (I.O.)</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        /* =========================================
+           VARIABLES CSS & TEMA "TACTICAL MANAGEMENT"
+           ========================================= */
+        :root {
+            /* Paleta Táctica (Oliva, Carbón, Ámbar) */
+            --bg-primary: #111810;
+            /* Fondo oscuro verdoso / Asfalto */
+            --bg-secondary: #1F2E1E;
+            /* Contenedores (Verde Oliva Oscuro) */
+            --bg-tertiary: #2D422B;
+            /* Elementos interactivos reposo */
+            --text-main: #E8F0E6;
+            /* Texto claro con tinte verde */
+            --accent-success: #4CAF50;
+            /* Verde éxito */
+            --accent-alert: #EF4444;
+            /* Rojo alerta */
+            --accent-warning: #FBBF24;
+            /* Amarillo precaución */
+            --accent-interactive: #F59E0B;
+            /* Ámbar táctico (Variables/Links) */
+
+            --font-body: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            --font-tech: 'Fira Code', 'Courier New', monospace;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* HEADER Y NAVEGACIÓN */
+        header {
+            padding: 1.5rem 2rem;
+            background-color: var(--bg-secondary);
+            border-bottom: 2px solid var(--accent-interactive);
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        header span.tech {
+            color: var(--accent-interactive);
+            font-family: var(--font-tech);
+            text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+            border: 1px solid transparent;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background-color: var(--accent-interactive);
+            color: #000;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        main {
+            flex-grow: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .module-section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .module-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .instructions {
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--accent-interactive);
+        }
+
+        /* =========================================
+           MÓDULO 1: FLASHCARDS
+           ========================================= */
+        .scene {
+            width: 100%;
+            max-width: 750px;
+            height: 380px;
+            perspective: 1200px;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform var(--transition-smooth);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 12px;
+            background-color: var(--bg-secondary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .card-front h2 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            gap: 1rem;
+        }
+
+        .card-back p {
+            font-size: 1.1rem;
+            font-family: var(--font-tech);
+            color: var(--accent-interactive);
+        }
+
+        .card-back .citation {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .controls.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .btn-action {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-easy {
+            background-color: var(--accent-success);
+            color: #000;
+        }
+
+        .btn-hard {
+            background-color: var(--accent-alert);
+            color: #fff;
+        }
+
+        /* =========================================
+           MÓDULO 2: QUIZ
+           ========================================= */
+        #quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            border-top: 4px solid var(--accent-interactive);
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 10px;
+            background: #000;
+            border-radius: 5px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: var(--accent-interactive);
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .timer-fill.danger {
+            background: var(--accent-alert);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: var(--bg-primary);
+            border: 2px solid var(--bg-tertiary);
+            color: var(--text-main);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-interactive);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .option-btn.correct {
+            background: var(--accent-success);
+            color: #000;
+            border-color: var(--accent-success);
+        }
+
+        .option-btn.wrong {
+            background: var(--accent-alert);
+            color: #fff;
+            border-color: var(--accent-alert);
+        }
+
+        /* =========================================
+           MÓDULO 3: DRAG & DROP
+           ========================================= */
+        .dd-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .terms-col,
+        .defs-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .draggable-term {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: grab;
+            font-family: var(--font-tech);
+            font-weight: bold;
+            border: 1px solid var(--accent-interactive);
+            user-select: none;
+            text-align: center;
+        }
+
+        .draggable-term:active {
+            cursor: grabbing;
+        }
+
+        .drop-zone {
+            background: var(--bg-primary);
+            border: 2px dashed var(--bg-tertiary);
+            padding: 1rem;
+            min-height: 80px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--accent-interactive);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .drop-zone.matched {
+            border-color: var(--accent-success);
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        /* =========================================
+           MÓDULO 4: COMPLETAR TEXTOS
+           ========================================= */
+        .fill-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            line-height: 2;
+            border-left: 4px solid var(--accent-interactive);
+        }
+
+        .blank-input {
+            background: var(--bg-primary);
+            border: none;
+            border-bottom: 2px solid var(--accent-interactive);
+            color: var(--accent-warning);
+            font-family: var(--font-tech);
+            font-size: 1.2rem;
+            padding: 0.2rem 0.5rem;
+            width: 160px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .blank-input:focus {
+            border-bottom-color: var(--accent-success);
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .blank-input.correct {
+            border-bottom-color: var(--accent-success);
+            color: var(--accent-success);
+            pointer-events: none;
+        }
+
+        .blank-input.wrong {
+            border-bottom-color: var(--accent-alert);
+            color: var(--accent-alert);
+            animation: shake 0.4s;
+        }
+
+        .check-btn {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            background: var(--accent-interactive);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: block;
+            width: 100%;
+        }
+
+        .check-btn:hover {
+            background: var(--accent-success);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        /* =========================================
+           MÓDULO 5: CLASIFICADOR
+           ========================================= */
+        .sorter-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1000px;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .item-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            width: 100%;
+            min-height: 120px;
+            border: 2px dashed var(--bg-tertiary);
+        }
+
+        .sorter-bins {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .bin {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .bin-holgura {
+            border-color: var(--accent-success);
+        }
+
+        .bin-excedente {
+            border-color: var(--accent-alert);
+        }
+
+        .bin h3 {
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .bin-items {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sorter-item {
+            background: var(--bg-tertiary);
+            padding: 0.8rem;
+            border-radius: 6px;
+            cursor: grab;
+            font-weight: 500;
+            border-left: 3px solid var(--accent-interactive);
+        }
+
+        .sorter-item:active {
+            cursor: grabbing;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .completion-msg {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--accent-success);
+            margin-top: 2rem;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        /* CONFETTI CANVAS */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* =========================================
+           RESPONSIVE: TABLETS (max-width: 1024px)
+           ========================================= */
+        @media (max-width: 1024px) {
+            main {
+                max-width: 95%;
+                padding: 1.5rem;
+            }
+
+            .scene {
+                max-width: 100%;
+                height: 340px;
+            }
+
+            .sorter-container {
+                max-width: 100%;
+            }
+
+            #quiz-container {
+                max-width: 100%;
+            }
+
+            .fill-container {
+                max-width: 100%;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE: TABLETS PEQUEÑAS (max-width: 768px)
+           ========================================= */
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem 1rem;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+                margin-bottom: 0.8rem;
+            }
+
+            nav {
+                gap: 0.5rem;
+            }
+
+            .nav-btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.78rem;
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            .instructions {
+                font-size: 0.95rem;
+                margin-bottom: 1.2rem;
+            }
+
+            /* Flashcards */
+            .scene {
+                height: 300px;
+            }
+
+            .card-front h2 {
+                font-size: 1.2rem;
+            }
+
+            .card-back p {
+                font-size: 0.95rem;
+            }
+
+            .card-face {
+                padding: 1.5rem;
+            }
+
+            /* Drag & Drop: columna única */
+            .dd-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            /* Quiz */
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .option-btn {
+                font-size: 1rem;
+                padding: 0.8rem;
+            }
+
+            /* Completar textos */
+            .fill-container {
+                font-size: 1.1rem;
+                padding: 1.5rem;
+            }
+
+            .blank-input {
+                font-size: 1rem;
+                width: 130px;
+            }
+
+            /* Clasificador: columna única */
+            .sorter-bins {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .bin {
+                min-height: 200px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.6rem;
+            }
+
+            .btn-action {
+                width: 100%;
+                max-width: 300px;
+                text-align: center;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE: MÓVILES (max-width: 480px)
+           ========================================= */
+        @media (max-width: 480px) {
+            header {
+                padding: 0.8rem 0.6rem;
+            }
+
+            header h1 {
+                font-size: 1.1rem;
+                letter-spacing: 0;
+                margin-bottom: 0.6rem;
+            }
+
+            nav {
+                gap: 0.35rem;
+                justify-content: center;
+            }
+
+            .nav-btn {
+                padding: 0.45rem 0.55rem;
+                font-size: 0.7rem;
+                border-radius: 5px;
+            }
+
+            main {
+                padding: 0.8rem;
+            }
+
+            .instructions {
+                font-size: 0.85rem;
+                margin-bottom: 1rem;
+            }
+
+            /* Flashcards */
+            .scene {
+                height: 260px;
+            }
+
+            .card-front h2 {
+                font-size: 1rem;
+            }
+
+            .card-back p {
+                font-size: 0.85rem;
+            }
+
+            .card-face {
+                padding: 1rem;
+            }
+
+            .card-back .citation {
+                font-size: 0.7rem;
+            }
+
+            /* Quiz */
+            #quiz-container {
+                padding: 1rem;
+            }
+
+            .question-text {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .option-btn {
+                font-size: 0.9rem;
+                padding: 0.7rem;
+            }
+
+            /* Drag & Drop */
+            .terms-col,
+            .defs-col {
+                padding: 1rem;
+            }
+
+            .draggable-term {
+                padding: 0.7rem;
+                font-size: 0.85rem;
+            }
+
+            .drop-zone {
+                min-height: 65px;
+                padding: 0.7rem;
+            }
+
+            .drop-zone p {
+                font-size: 0.82rem !important;
+            }
+
+            /* Completar textos */
+            .fill-container {
+                font-size: 0.95rem;
+                padding: 1rem;
+                line-height: 2.2;
+            }
+
+            .blank-input {
+                font-size: 0.85rem;
+                width: 100px;
+                padding: 0.15rem 0.3rem;
+            }
+
+            .check-btn {
+                font-size: 1rem;
+                padding: 0.8rem 1rem;
+            }
+
+            /* Clasificador */
+            .item-pool {
+                padding: 1rem;
+                min-height: 80px;
+                gap: 0.6rem;
+            }
+
+            .sorter-item {
+                padding: 0.6rem;
+                font-size: 0.85rem;
+            }
+
+            .bin {
+                padding: 1rem;
+                min-height: 160px;
+            }
+
+            .bin h3 {
+                font-size: 0.9rem;
+            }
+
+            .completion-msg {
+                font-size: 1.4rem;
+            }
+
+            .btn-action {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE: MÓVILES MUY PEQUEÑOS (max-width: 360px)
+           ========================================= */
+        @media (max-width: 360px) {
+            header h1 {
+                font-size: 0.95rem;
+            }
+
+            .nav-btn {
+                padding: 0.4rem 0.45rem;
+                font-size: 0.62rem;
+            }
+
+            .scene {
+                height: 230px;
+            }
+
+            .card-front h2 {
+                font-size: 0.9rem;
+            }
+
+            .card-back p {
+                font-size: 0.78rem;
+            }
+
+            .blank-input {
+                width: 80px;
+                font-size: 0.78rem;
+            }
+
+            .fill-container {
+                font-size: 0.88rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <header>
+        <h1>GamiStudy // <span class="tech">Programación Lineal (U2)</span></h1>
+        <nav id="main-nav">
+            <button class="nav-btn active" data-target="module-flashcards">Flashcards</button>
+            <button class="nav-btn" data-target="module-quiz">Quiz Táctico</button>
+            <button class="nav-btn" data-target="module-dragdrop">Arquitectura PL</button>
+            <button class="nav-btn" data-target="module-fill">Lógica y Síntesis</button>
+            <button class="nav-btn" data-target="module-sorter">Variables Estructurales</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- MÓDULO 1: FLASHCARDS -->
+        <section id="module-flashcards" class="module-section active">
+            <p class="instructions">Repaso Activo: Descubre el reverso y evalúa tu retención matemática.</p>
+            <div class="scene" id="flashcard-scene"></div>
+            <div class="controls" id="flashcard-controls">
+                <button class="btn-action btn-hard" id="btn-hard">Difícil (Iterar de nuevo)</button>
+                <button class="btn-action btn-easy" id="btn-easy">Fácil (Óptimo Localizado)</button>
+            </div>
+        </section>
+
+        <!-- MÓDULO 2: QUIZ -->
+        <section id="module-quiz" class="module-section">
+            <p class="instructions">Resolución bajo presión: Tienes 15 segundos para aislar el vértice exacto.</p>
+            <div id="quiz-container">
+                <div class="timer-bar">
+                    <div class="timer-fill" id="quiz-timer"></div>
+                </div>
+                <div id="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- MÓDULO 3: DRAG & DROP -->
+        <section id="module-dragdrop" class="module-section">
+            <p class="instructions">Mapea las 5 capas de la Arquitectura del Modelo de Programación Lineal.</p>
+            <div class="dd-container">
+                <div class="terms-col" id="dd-terms"></div>
+                <div class="defs-col" id="dd-defs"></div>
+            </div>
+        </section>
+
+        <!-- MÓDULO 4: COMPLETAR TEXTOS -->
+        <section id="module-fill" class="module-section">
+            <p class="instructions">Restricción cognitiva: Escribe la palabra exacta para compilar las definiciones.</p>
+            <div class="fill-container">
+                <div id="fill-content"></div>
+                <button class="check-btn" id="btn-check-fill">Validar Modelo Simplex</button>
+            </div>
+        </section>
+
+        <!-- MÓDULO 5: CLASIFICADOR -->
+        <section id="module-sorter" class="module-section">
+            <p class="instructions">Estandariza inecuaciones: Arrastra el concepto a "Holgura" o "Excedente".</p>
+            <div class="sorter-container">
+                <div class="item-pool" id="sorter-pool"></div>
+                <div class="sorter-bins">
+                    <div class="bin bin-holgura" data-bin="holgura">
+                        <h3 style="color: var(--accent-success);">Variable de Holgura (Slack - SH)</h3>
+                        <div class="bin-items" id="bin-holgura"></div>
+                    </div>
+                    <div class="bin bin-excedente" data-bin="excedente">
+                        <h3 style="color: var(--accent-alert);">Variable de Excedente (Surplus - SE)</h3>
+                        <div class="bin-items" id="bin-excedente"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * ========================================================================
+         * MOTOR CORE: DATOS DE PROGRAMACIÓN LINEAL (U2) + TRANSCRIPCIÓN AUDIO
+         * ========================================================================
+         */
+        const StudyData = {
+            flashcards: [
+                { id: 1, front: "¿Cuál es la diferencia estricta entre 'Solución Óptima' y 'Valor Óptimo'?", back: "La Solución Óptima son los valores de las Variables de Decisión (Ej: Producir 3 unid. de E y 2 de F). El Valor Óptimo es el resultado final de la Función Objetivo en dinero/costo (Ej: Ganar $9300).", cite: "Clase Ing. Poquet" },
+                { id: 2, front: "¿Qué es la condición de 'No Negatividad' y por qué existe?", back: "Es un axioma matemático obligatorio (Vi >= 0) porque en el mundo físico no puedes producir valores negativos de sillas o recursos (ej. -5 toneladas).", cite: "Apuntes U2 / Clase" },
+                { id: 3, front: "Según el análisis dimensional, si la variable E es [Ton/Mes] y el coeficiente C es [$/Ton], ¿En qué unidad se mide la Función Z?", back: "Al multiplicar ($/Ton) * (Ton/Mes), las Toneladas se cancelan. La Función Z se medirá en [$/Mes]. Esto valida la consistencia lógica.", cite: "Apuntes U2" },
+                { id: 4, front: "¿Cómo opera el algoritmo Simplex (1947) a nivel geométrico?", back: "Funciona como 'Gradient Descent'. Se posiciona en un vértice, evalúa a sus nodos vecinos, y salta al adyacente si mejora a Z. Si en ningún vecino mejora, ese es el Óptimo Global.", cite: "Apuntes U2" },
+                { id: 5, front: "¿Una restricción 'Activa' u 'Obligatoria' qué características tiene en la optimalidad?", back: "El recurso se agota al 100%, su variable de Holgura/Excedente es igual a cero, y la solución recae exactamente sobre la recta gráfica de la ecuación.", cite: "Taxonomía de Restricciones" },
+                { id: 6, front: "¿Qué tipos de modelos clásicos existen dentro de la Programación Lineal?", back: "1. Modelos de Red (Logística/Distribución).\n2. Planificación de la Producción.\n3. Modelos de Marketing (Optimizar alcance publicitario).", cite: "Clase Ing. Poquet" }
+            ],
+            quiz: [
+                { q: "En el caso Protrac, si el sindicato exige \"al menos 10% inferior a 150 horas de prueba\", ¿qué inecuación modela esta restricción correctamente?", options: ["30E + 10F <= 135", "30E + 10F >= 135", "E + F = 150", "30E + 10F >= 150"], ans: 1 },
+                { q: "En la vida real, ¿cuál de los siguientes elementos NO puede ser una Variable de Decisión porque NO la podemos controlar?", options: ["La cantidad de toneladas a fabricar del producto A.", "La asignación de horas del departamento de pruebas.", "La demanda del mercado (clientes dispuestos a comprar).", "La cantidad de materia prima a comprar."], ans: 2 },
+                { q: "En la política operativa: 'Fabricar al menos 1 unidad de F por cada 3 de E'. ¿Cuál es la formulación matemática estandarizada (igualada a cero)?", options: ["E - 3F <= 0", "3E - F >= 0", "F - 3E <= 0", "E / 3 = F"], ans: 0 },
+                { q: "Si la cantidad de variables con valor positivo en la solución óptima es ESTRICTAMENTE MENOR a la cantidad de restricciones, el modelo es...", options: ["Subóptimo o Inviable.", "Degenerado.", "Activo u Obligatorio.", "No Degenerado."], ans: 1 }
+            ],
+            dragDrop: [
+                { id: "dd1", term: "Objetivo de Negocio", desc: "Capa 1. Debe ser métrico y temporal explícito (ej. 'Maximizar ganancia neta en el próximo mes')." },
+                { id: "dd2", term: "Variables de Decisión", desc: "Capa 2. Inputs controlables delimitados con una dimensión física y temporal (lo que puedo decidir)." },
+                { id: "dd3", term: "Función Objetivo (Z)", desc: "Capa 3. Ecuación lineal principal estática que el algoritmo Simplex intentará llevar al extremo." },
+                { id: "dd4", term: "Restricciones", desc: "Capa 4. Inecuaciones que acotan el espacio multidimensional (<= para máximos, >= para mínimos)." },
+                { id: "dd5", term: "No Negatividad", desc: "Capa 5. Axioma ineludible. Variables jamás pueden procesar valores menores a cero en el mundo real." }
+            ],
+            fillBlanks: [
+                { text: "El método [simplex] no puede procesar inecuaciones; requiere estandarizar el sistema inyectando variables estructurales de holgura o [excedente]." },
+                { text: "La Función [objetivo] incluye todas las variables, pero si en la solución óptima una variable toma el valor de [cero], ese producto no se fabricará." },
+                { text: "Los [coeficientes] son los valores escalares fijos que ponderan a las variables, por ejemplo, los 5000 dólares de ganancia unitaria." },
+                { text: "La Programación [lineal] descarta combinaciones inviables y aísla el vértice exacto de máxima eficiencia en milisegundos, evitando iterar por fuerza [bruta]." }
+            ],
+            sorter: [
+                { id: "s1", text: "Se suma (agrega) matemáticamente a las restricciones de Menor o Igual (<=).", type: "holgura" },
+                { id: "s2", text: "Se resta (quita) matemáticamente a las restricciones de Mayor o Igual (>=).", type: "excedente" },
+                { id: "s3", text: "Representa el esfuerzo sobrecumplido más allá de un requerimiento mínimo (Ej. Superé el SLA de horas).", type: "excedente" },
+                { id: "s4", text: "Representa 'capacidad no utilizada' o 'recurso ocioso' (Ej. Me sobraron 5 horas de servidor).", type: "holgura" },
+                { id: "s5", text: "Se asocia a límites de capacidad máxima (Ej. No superar las 150 horas del Departamento A).", type: "holgura" },
+                { id: "s6", text: "Se asocia a mínimos legales o sindicales (Ej. Al menos 135 horas de prueba).", type: "excedente" }
+            ]
+        };
+
+        /**
+         * ========================================================================
+         * SISTEMA DE CELEBRACIÓN (CONFETTI TÁCTICO)
+         * ========================================================================
+         */
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            // Colores: Verde éxito, Ámbar táctico, Blanco, Amarillo
+            const colors = ['#4CAF50', '#F59E0B', '#E8F0E6', '#FBBF24'];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 100,
+                    r: Math.random() * 6 + 2,
+                    dx: Math.random() * 10 - 5,
+                    dy: Math.random() * -10 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let activeParticles = 0;
+                particles.forEach(p => {
+                    p.dy += 0.2; // Gravedad
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    p.tilt += 0.1;
+
+                    if (p.y < canvas.height) activeParticles++;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt);
+                    ctx.stroke();
+                });
+
+                if (activeParticles > 0) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        /**
+         * ========================================================================
+         * CONTROLADOR DE NAVEGACIÓN (SPA ROUTER)
+         * ========================================================================
+         */
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+
+                e.target.classList.add('active');
+                const targetId = e.target.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+
+                if (targetId === 'module-quiz') {
+                    if (quizApp.currentIndex < quizApp.questions.length && !quizApp.isFinished) quizApp.startTimer();
+                } else {
+                    quizApp.pauseTimer();
+                }
+            });
+        });
+
+        /**
+         * ========================================================================
+         * MÓDULO 1: FLASHCARDS
+         * ========================================================================
+         */
+        class FlashcardManager {
+            constructor(data) {
+                this.deck = [...data];
+                this.scene = document.getElementById('flashcard-scene');
+                this.controls = document.getElementById('flashcard-controls');
+                this.init();
+            }
+            init() {
+                document.getElementById('btn-easy').onclick = () => this.handleAnswer(true);
+                document.getElementById('btn-hard').onclick = () => this.handleAnswer(false);
+                this.renderCard();
+            }
+            renderCard() {
+                this.scene.innerHTML = '';
+                this.controls.classList.remove('show');
+
+                if (this.deck.length === 0) {
+                    this.scene.innerHTML = `<h2 class="completion-msg">¡Mazo Simplex Procesado! 📦</h2>`;
+                    this.controls.style.display = 'none';
+                    fireConfetti();
+                    return;
+                }
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-face card-front"><h2>${this.deck[0].front}</h2></div>
+                    <div class="card-face card-back"><p>${this.deck[0].back.replace(/\n/g, '<br>')}</p><span class="citation">Fuente: ${this.deck[0].cite}</span></div>
+                `;
+
+                card.onclick = () => {
+                    card.classList.toggle('is-flipped');
+                    if (card.classList.contains('is-flipped')) {
+                        this.controls.classList.add('show');
+                    } else {
+                        this.controls.classList.remove('show');
+                    }
+                };
+
+                this.scene.appendChild(card);
+            }
+            handleAnswer(isEasy) {
+                const card = this.deck.shift();
+                if (!isEasy) this.deck.push(card);
+                const cardDOM = document.querySelector('.card');
+                cardDOM.style.transform = isEasy ? 'translateX(150%) rotateY(180deg)' : 'translateX(-150%) rotateY(180deg)';
+                cardDOM.style.opacity = '0';
+                setTimeout(() => this.renderCard(), 300);
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 2: QUIZ
+         * ========================================================================
+         */
+        class QuizManager {
+            constructor(data) {
+                this.questions = [...data].sort(() => Math.random() - 0.5);
+                this.currentIndex = 0; this.score = 0; this.timeLeft = 15; this.isFinished = false;
+                this.container = document.getElementById('quiz-content');
+                this.timerBar = document.getElementById('quiz-timer');
+            }
+            start() {
+                this.currentIndex = 0; this.score = 0; this.isFinished = false;
+                this.questions.sort(() => Math.random() - 0.5);
+                this.renderQuestion();
+            }
+            renderQuestion() {
+                if (this.currentIndex >= this.questions.length) return this.endQuiz();
+                this.pauseTimer(); this.timeLeft = 15; this.updateTimerBar();
+                const q = this.questions[this.currentIndex];
+                let html = `<div class="question-text">${q.q}</div><div class="options-grid">`;
+                q.options.forEach((opt, index) => html += `<button class="option-btn" data-index="${index}">${opt}</button>`);
+                html += `</div>`;
+                this.container.innerHTML = html;
+                document.querySelectorAll('.option-btn').forEach(btn => btn.onclick = (e) => this.checkAnswer(parseInt(e.target.getAttribute('data-index')), e.target));
+                if (document.getElementById('module-quiz').classList.contains('active')) this.startTimer();
+            }
+            startTimer() {
+                clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--; this.updateTimerBar();
+                    if (this.timeLeft <= 0) { this.pauseTimer(); this.checkAnswer(-1, null); }
+                }, 1000);
+            }
+            pauseTimer() { clearInterval(this.timerInterval); }
+            updateTimerBar() {
+                const percentage = (this.timeLeft / 15) * 100;
+                this.timerBar.style.width = `${percentage}%`;
+                this.timerBar.className = percentage < 30 ? 'timer-fill danger' : 'timer-fill';
+            }
+            checkAnswer(selectedIndex, btnElement) {
+                this.pauseTimer();
+                const q = this.questions[this.currentIndex];
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach(b => b.style.pointerEvents = 'none');
+                if (selectedIndex === q.ans) { if (btnElement) btnElement.classList.add('correct'); this.score++; }
+                else { if (btnElement) btnElement.classList.add('wrong'); buttons[q.ans].classList.add('correct'); }
+                setTimeout(() => { this.currentIndex++; this.renderQuestion(); }, 1800);
+            }
+            endQuiz() {
+                this.isFinished = true;
+                this.container.innerHTML = `<h2 class="completion-msg">Evaluación Finalizada</h2><p style="text-align:center; font-size: 1.5rem; margin-top:1rem;">Precisión de la métrica: ${this.score} / ${this.questions.length}</p><div style="text-align:center; margin-top:2rem;"><button class="nav-btn" onclick="quizApp.start()">Reiniciar Módulo</button></div>`;
+                this.timerBar.style.width = '0%';
+                if (this.score === this.questions.length) fireConfetti();
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 3: DRAG & DROP
+         * ========================================================================
+         */
+        class DragDropManager {
+            constructor(data) {
+                this.data = data;
+                this.termsCol = document.getElementById('dd-terms');
+                this.defsCol = document.getElementById('dd-defs');
+                this.matches = 0;
+            }
+            init() {
+                this.termsCol.innerHTML = ''; this.defsCol.innerHTML = ''; this.matches = 0;
+                const terms = [...this.data].sort(() => Math.random() - 0.5);
+                const defs = [...this.data].sort(() => Math.random() - 0.5);
+
+                terms.forEach(item => {
+                    const el = document.createElement('div'); el.className = 'draggable-term'; el.draggable = true; el.textContent = item.term; el.dataset.id = item.id;
+                    el.ondragstart = (e) => { e.dataTransfer.setData('text/plain', item.id); setTimeout(() => el.style.opacity = '0.4', 0); };
+                    el.ondragend = () => el.style.opacity = '1';
+                    this.termsCol.appendChild(el);
+                });
+
+                defs.forEach(item => {
+                    const zone = document.createElement('div'); zone.className = 'drop-zone'; zone.dataset.matchId = item.id;
+                    zone.innerHTML = `<p style="pointer-events:none; font-size:0.95rem; text-align:center;">${item.desc}</p>`;
+                    zone.ondragover = e => { e.preventDefault(); if (!zone.classList.contains('matched')) zone.classList.add('drag-over'); };
+                    zone.ondragleave = () => zone.classList.remove('drag-over');
+                    zone.ondrop = e => this.handleDrop(e, zone);
+                    this.defsCol.appendChild(zone);
+                });
+            }
+            handleDrop(e, zone) {
+                e.preventDefault(); zone.classList.remove('drag-over');
+                if (zone.classList.contains('matched')) return;
+                const draggedId = e.dataTransfer.getData('text/plain');
+                if (draggedId === zone.dataset.matchId) {
+                    const draggedEl = document.querySelector(`.draggable-term[data-id="${draggedId}"]`);
+                    zone.innerHTML = ''; zone.appendChild(draggedEl);
+                    draggedEl.draggable = false; draggedEl.style.margin = '0'; draggedEl.style.border = 'none';
+                    zone.classList.add('matched'); this.matches++;
+                    if (this.matches === this.data.length) { setTimeout(() => fireConfetti(), 300); }
+                } else {
+                    const origBorder = zone.style.borderColor;
+                    zone.style.borderColor = 'var(--accent-alert)'; setTimeout(() => zone.style.borderColor = origBorder, 500);
+                }
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 4: COMPLETAR TEXTOS
+         * ========================================================================
+         */
+        class FillBlanksManager {
+            constructor(data) {
+                this.data = data;
+                this.container = document.getElementById('fill-content');
+                this.btnCheck = document.getElementById('btn-check-fill');
+                this.init();
+            }
+            init() {
+                this.container.innerHTML = '';
+                this.data.forEach((item, index) => {
+                    let htmlText = item.text.replace(/\[(.*?)\]/g, (match, p1) => {
+                        const cleanAnswer = p1.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                        return `<input type="text" class="blank-input" data-answer="${cleanAnswer}" autocomplete="off">`;
+                    });
+                    this.container.innerHTML += `<p style="margin-bottom: 1.5rem;">${index + 1}. ${htmlText}</p>`;
+                });
+
+                this.btnCheck.onclick = () => this.checkAnswers();
+            }
+            checkAnswers() {
+                const inputs = this.container.querySelectorAll('.blank-input');
+                let allCorrect = true;
+
+                inputs.forEach(input => {
+                    const answer = input.getAttribute('data-answer');
+                    const userVal = input.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+                    if (userVal === answer) {
+                        input.classList.remove('wrong');
+                        input.classList.add('correct');
+                    } else {
+                        input.classList.remove('correct');
+                        input.classList.add('wrong');
+                        allCorrect = false;
+                        void input.offsetWidth;
+                    }
+                });
+
+                if (allCorrect) {
+                    this.btnCheck.textContent = "¡Códgio Lógico Compilado!";
+                    this.btnCheck.style.backgroundColor = "var(--accent-success)";
+                    this.btnCheck.style.color = "#fff";
+                    fireConfetti();
+                }
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 5: CLASIFICADOR (HOLGURA VS EXCEDENTE)
+         * ========================================================================
+         */
+        class BinarySorterManager {
+            constructor(data) {
+                this.data = [...data].sort(() => Math.random() - 0.5);
+                this.pool = document.getElementById('sorter-pool');
+                this.init();
+            }
+            init() {
+                this.pool.innerHTML = '';
+                document.getElementById('bin-holgura').innerHTML = '';
+                document.getElementById('bin-excedente').innerHTML = '';
+
+                this.data.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'sorter-item';
+                    el.draggable = true;
+                    el.textContent = item.text;
+                    el.dataset.type = item.type;
+
+                    el.ondragstart = (e) => { e.dataTransfer.setData('text/plain', item.type); e.dataTransfer.setData('text/id', item.id); el.id = item.id; setTimeout(() => el.style.opacity = '0.4', 0); };
+                    el.ondragend = () => el.style.opacity = '1';
+
+                    this.pool.appendChild(el);
+                });
+
+                document.querySelectorAll('.bin').forEach(bin => {
+                    bin.ondragover = e => { e.preventDefault(); bin.style.backgroundColor = 'rgba(255,255,255,0.05)'; };
+                    bin.ondragleave = () => bin.style.backgroundColor = 'var(--bg-secondary)';
+                    bin.ondrop = e => this.handleDrop(e, bin);
+                });
+            }
+
+            handleDrop(e, bin) {
+                e.preventDefault();
+                bin.style.backgroundColor = 'var(--bg-secondary)';
+
+                const expectedType = bin.getAttribute('data-bin');
+                const draggedType = e.dataTransfer.getData('text/plain');
+                const draggedId = e.dataTransfer.getData('text/id');
+
+                if (draggedType === expectedType) {
+                    const draggedEl = document.getElementById(draggedId);
+                    draggedEl.style.margin = '0';
+                    draggedEl.style.backgroundColor = 'var(--bg-primary)';
+                    draggedEl.style.border = `1px solid ${expectedType === 'holgura' ? 'var(--accent-success)' : 'var(--accent-alert)'}`;
+                    draggedEl.draggable = false;
+
+                    bin.querySelector('.bin-items').appendChild(draggedEl);
+
+                    if (this.pool.children.length === 0) fireConfetti();
+                } else {
+                    const el = document.getElementById(draggedId);
+                    el.style.backgroundColor = 'var(--accent-warning)';
+                    setTimeout(() => el.style.backgroundColor = 'var(--bg-tertiary)', 400);
+                }
+            }
+        }
+
+        // =========================================
+        // INICIALIZACIÓN
+        // =========================================
+        const flashcardApp = new FlashcardManager(StudyData.flashcards);
+        const quizApp = new QuizManager(StudyData.quiz);
+        const ddApp = new DragDropManager(StudyData.dragDrop);
+        const fillApp = new FillBlanksManager(StudyData.fillBlanks);
+        const sorterApp = new BinarySorterManager(StudyData.sorter);
+
+        quizApp.start();
+        ddApp.init();
+
+    </script>
+</body>
+
+</html>
